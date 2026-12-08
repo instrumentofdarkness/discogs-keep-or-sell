@@ -1,0 +1,30 @@
+-- Views are recreated on every run (init_db). Plain standard SQL: runs on MySQL.
+
+DROP VIEW IF EXISTS v_current_items;
+CREATE VIEW v_current_items AS
+SELECT i.snapshot_id, i.release_id, i.copy_no, i.date_added, i.folder,
+       i.media_condition, i.sleeve_condition, i.notes,
+       r.artist, r.title, r.label, r.catalog_no, r.format, r.released_year
+FROM snapshot_items i
+JOIN releases r ON r.release_id = i.release_id
+WHERE i.snapshot_id = (SELECT MAX(snapshot_id) FROM snapshots);
+
+-- One row per release in the newest snapshot: the table Tableau reads.
+DROP VIEW IF EXISTS v_release_dashboard;
+CREATE VIEW v_release_dashboard AS
+SELECT c.release_id, c.artist, c.title, c.label, c.catalog_no, c.format, c.released_year,
+       COUNT(*)                                               AS copies,
+       MIN(c.date_added)                                      AS first_added,
+       MAX(CASE WHEN LOWER(c.folder) = 'keep' THEN 1 ELSE 0 END) AS in_keep_folder,
+       CASE WHEN MAX(CASE WHEN LOWER(c.folder) = 'keep' THEN 1 ELSE 0 END) = 1
+              OR COALESCE(k.keep, 0) = 1 THEN 1 ELSE 0 END    AS keep,
+       k.reason                                               AS keep_reason,
+       e.fetch_status, e.genres, e.styles, e.community_have, e.community_want,
+       e.rating_avg, e.num_for_sale, e.lowest_price, e.currency, e.fetched_at
+FROM v_current_items c
+LEFT JOIN keep_flags k          ON k.release_id = c.release_id
+LEFT JOIN release_enrichment e  ON e.release_id = c.release_id
+GROUP BY c.release_id, c.artist, c.title, c.label, c.catalog_no, c.format, c.released_year,
+         k.keep, k.reason,
+         e.fetch_status, e.genres, e.styles, e.community_have, e.community_want,
+         e.rating_avg, e.num_for_sale, e.lowest_price, e.currency, e.fetched_at;

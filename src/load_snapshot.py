@@ -32,18 +32,42 @@ COLUMN_MAP = {
     "Collection Notes": "notes",
 }
 RELEASE_COLS = ["release_id", "catalog_no", "artist", "title", "label", "format", "released_year"]
-ITEM_COLS = ["release_id", "copy_no", "date_added", "folder", "media_condition", "sleeve_condition", "notes"]
-COMPARE_COLS = ["folder", "media_condition", "sleeve_condition", "notes"]
+ITEM_COLS = ["release_id", "copy_no", "date_added", "folder", "media_condition", "sleeve_condition", "notes",
+             "keep_field", "keep_marked"]
+COMPARE_COLS = ["folder", "media_condition", "sleeve_condition", "notes", "keep_field"]
 
 
-def read_export(path: str | Path) -> pd.DataFrame:
+NO_VALUES = {"", "no", "n", "false", "0", "-", "nan", "none"}
+
+
+def find_keep_column(raw: pd.DataFrame, configured: str | None) -> str | None:
+    """Custom Discogs fields show up as extra export columns; take the one with 'keep' in its name."""
+    extra = [c for c in raw.columns if c not in COLUMN_MAP]
+    if configured:
+        return configured if configured in raw.columns else None
+    return next((c for c in extra if "keep" in c.lower()), None)
+
+
+def read_export(path: str | Path, keep_folders: list[str] | None = None,
+                keep_column: str | None = None) -> pd.DataFrame:
     """Read + clean a Discogs export. The export has no instance id, so owned copies of the same
-    release are numbered 1, 2, ... in order of Date Added."""
+    release are numbered 1, 2, ... in order of Date Added.
+    A record counts as 'keep' if it sits in a keep folder (default: "Keep") or its keep field is filled."""
+    from .config import keep_settings
+    cfg = keep_settings()
+    keep_folders = cfg["folders"] if keep_folders is None else [f.lower() for f in keep_folders]
     raw = pd.read_csv(path)
+    keep_col = find_keep_column(raw, keep_column or cfg["column"])
     missing = [c for c in COLUMN_MAP if c not in raw.columns]
     if missing:
         raise ValueError(f"Export is missing expected columns: {missing}")
     df = raw[list(COLUMN_MAP)].rename(columns=COLUMN_MAP)
+    df["keep_field"] = raw[keep_col].astype("string").str.strip() if keep_col else pd.Series(pd.NA, index=raw.index, dtype="string")
+    df["keep_field"] = df["keep_field"].astype(object).where(df["keep_field"].notna(), None)
+    in_folder = df["folder"].astype("string").str.lower().isin(keep_folders)
+    field_set = df["keep_field"].map(lambda v: v is not None and str(v).strip().lower() not in NO_VALUES)
+    df["keep_marked"] = (in_folder | field_set).astype(int)
+    df.attrs["keep_column"], df.attrs["keep_folders"] = keep_col, keep_folders
     df["date_added"] = pd.to_datetime(df["date_added"], errors="coerce")
     df["released_year"] = df["released_year"].replace(0, pd.NA).astype("Int64")  # 0 = unknown on Discogs
     df = df.sort_values(["release_id", "date_added"], kind="stable").reset_index(drop=True)
@@ -116,13 +140,15 @@ def load_snapshot(engine: Engine, path: str | Path) -> dict | None:
 
         changes = pd.DataFrame(columns=["release_id", "change_type", "detail"])
         if prev_id is not None:
-            old = pd.read_sql(text("SELECT release_id, copy_no, folder, media_condition, sleeve_condition, notes "
+            old = pd.read_sql(text("SELECT release_id, copy_no, folder, media_condition, sleeve_condition, notes, keep_field "
                                    "FROM snapshot_items WHERE snapshot_id=:p"), conn, params={"p": prev_id})
             changes = diff_snapshots(old, df)
             if len(changes):
                 changes.insert(0, "snapshot_id", snap_id)
                 changes.to_sql("snapshot_changes", conn, if_exists="append", index=False)
 
+    print(f"Keep markers: folder in {df.attrs['keep_folders']}, field column "
+          f"{df.attrs['keep_column']!r} -> {int(df['keep_marked'].sum())} item(s) marked keep")
     summary = {"snapshot_id": snap_id, "items": len(df), "releases": df["release_id"].nunique(),
                "changes": changes["change_type"].value_counts().to_dict() if len(changes) else {}}
     print(f"Loaded snapshot {snap_id}: {summary['items']} items, {summary['releases']} releases; "

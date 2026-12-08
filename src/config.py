@@ -27,3 +27,9 @@ def discogs_settings() -> dict:
         "currency": os.getenv("DISCOGS_CURRENCY", "EUR"),
         "user_agent": os.getenv("DISCOGS_USER_AGENT", "KeepOrSell/0.1"),
     }
+
+
+def keep_settings() -> dict:
+    """How a record is marked 'keep' in Discogs: a folder name and/or a custom field column."""
+    folders = [f.strip().lower() for f in os.getenv("KEEP_FOLDERS", "Keep").split(",") if f.strip()]
+    return {"folders": folders, "column": os.getenv("KEEP_FIELD_COLUMN") or None}

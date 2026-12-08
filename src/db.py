@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text, text,
+    Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text, inspect, text,
 )
 from sqlalchemy.engine import Engine
 
@@ -46,6 +46,8 @@ snapshot_items = Table(                                     # one row per owned 
     Column("media_condition", String(50)),
     Column("sleeve_condition", String(50)),
     Column("notes", Text),
+    Column("keep_field", String(100)),                      # raw value of your Discogs "keep" field
+    Column("keep_marked", Integer),                         # 1 if folder or field marks it as keep
 )
 
 snapshot_changes = Table(                                   # diff vs previous snapshot
@@ -81,8 +83,18 @@ keep_flags = Table(                                         # the human factor: 
 )
 
 
+def _add_missing_columns(engine: Engine) -> None:
+    """create_all() never alters existing tables, so add columns introduced later (keeps your data)."""
+    existing = {c["name"] for c in inspect(engine).get_columns("snapshot_items")}
+    with engine.begin() as conn:
+        for col, ddl in (("keep_field", "VARCHAR(100)"), ("keep_marked", "INTEGER")):
+            if col not in existing:
+                conn.execute(text(f"ALTER TABLE snapshot_items ADD COLUMN {col} {ddl}"))
+
+
 def init_db(engine: Engine) -> None:
     metadata.create_all(engine)
+    _add_missing_columns(engine)
     views_sql = (Path(__file__).resolve().parent.parent / "sql" / "views.sql").read_text()
     with engine.begin() as conn:
         for stmt in views_sql.split(";"):

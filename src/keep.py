@@ -1,4 +1,5 @@
-"""Mark records you will not sell, whatever the numbers say. Survives every new snapshot.
+"""OPTIONAL fallback. The normal way to mark a keeper is in Discogs itself (folder "Keep" or a
+"keep" custom field) - the loader reads that from each export. Use this only for overrides.
 
   python -m src.keep add 299415 "first record I ever bought"
   python -m src.keep remove 299415

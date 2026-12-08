@@ -79,3 +79,22 @@ def test_enrichment_caches(engine, tmp_path):
 def test_parse_release_handles_missing_fields():
     out = parse_release({}, "EUR")
     assert out["genres"] is None and out["lowest_price"] is None
+
+
+def test_keep_field_column_is_detected_and_folder_default(engine, tmp_path):
+    df = pd.DataFrame([row(1), row(2), row(3), row(4, folder="Keep")], columns=COLS)
+    df["Collection Keep"] = [None, "yes", "no", None]
+    p = tmp_path / "k.csv"; df.to_csv(p, index=False)
+    out = read_export(p, keep_folders=["Keep"])
+    assert out.sort_values("release_id").keep_marked.tolist() == [0, 1, 0, 1]
+    load_snapshot(engine, p)
+    assert q(engine, "SELECT release_id, keep FROM v_release_dashboard ORDER BY release_id") == [(1, 0), (2, 1), (3, 0), (4, 1)]
+
+
+def test_existing_database_gets_new_columns(engine, tmp_path):
+    with engine.begin() as c:   # simulate the first version of the table, without keep columns
+        c.execute(text("CREATE TABLE snapshot_items (snapshot_id INTEGER, release_id INTEGER, copy_no INTEGER, "
+                       "date_added DATETIME, folder VARCHAR(100), media_condition VARCHAR(50), "
+                       "sleeve_condition VARCHAR(50), notes TEXT, PRIMARY KEY (snapshot_id, release_id, copy_no))"))
+    load_snapshot(engine, write_csv(tmp_path / "s.csv", [row(1, folder="Keep")]))
+    assert q(engine, "SELECT keep FROM v_release_dashboard") == [(1,)]

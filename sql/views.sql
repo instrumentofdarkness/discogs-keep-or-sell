@@ -3,7 +3,7 @@
 DROP VIEW IF EXISTS v_current_items;
 CREATE VIEW v_current_items AS
 SELECT i.snapshot_id, i.release_id, i.copy_no, i.date_added, i.folder,
-       i.media_condition, i.sleeve_condition, i.notes,
+       i.media_condition, i.sleeve_condition, i.notes, i.keep_field, i.keep_marked,
        r.artist, r.title, r.label, r.catalog_no, r.format, r.released_year
 FROM snapshot_items i
 JOIN releases r ON r.release_id = i.release_id
@@ -15,8 +15,8 @@ CREATE VIEW v_release_dashboard AS
 SELECT c.release_id, c.artist, c.title, c.label, c.catalog_no, c.format, c.released_year,
        COUNT(*)                                               AS copies,
        MIN(c.date_added)                                      AS first_added,
-       MAX(CASE WHEN LOWER(c.folder) = 'keep' THEN 1 ELSE 0 END) AS in_keep_folder,
-       CASE WHEN MAX(CASE WHEN LOWER(c.folder) = 'keep' THEN 1 ELSE 0 END) = 1
+       MAX(COALESCE(c.keep_marked, 0))                        AS keep_in_discogs,
+       CASE WHEN MAX(COALESCE(c.keep_marked, 0)) = 1
               OR COALESCE(k.keep, 0) = 1 THEN 1 ELSE 0 END    AS keep,
        k.reason                                               AS keep_reason,
        e.fetch_status, e.genres, e.styles, e.community_have, e.community_want,

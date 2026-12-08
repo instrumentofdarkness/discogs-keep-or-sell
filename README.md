@@ -44,6 +44,12 @@ python -m src.export                                     # CSVs for Tableau in e
 pytest                                                   # tests (run on SQLite, no MySQL needed)
 ```
 
+## Analysis
+- `notebooks/01_cleaning_eda.ipynb` - data quality, how value is spread, what drives price (style, era, format,
+  supply and demand), a first four-segment sell logic (price x demand), and the export for Tableau.
+- `src/features.py` - derived columns shared by the notebook and the dashboard export.
+- Value = Discogs **lowest asking price** (an asking-price floor, not a sale price).
+
 ## Data notes
 - The Discogs export has no instance id: several copies of one release are numbered by *Date Added*.
 - `Released = 0` means unknown and is stored as NULL.

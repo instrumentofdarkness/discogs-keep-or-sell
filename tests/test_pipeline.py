@@ -98,3 +98,10 @@ def test_existing_database_gets_new_columns(engine, tmp_path):
                        "sleeve_condition VARCHAR(50), notes TEXT, PRIMARY KEY (snapshot_id, release_id, copy_no))"))
     load_snapshot(engine, write_csv(tmp_path / "s.csv", [row(1, folder="Keep")]))
     assert q(engine, "SELECT keep FROM v_release_dashboard") == [(1,)]
+
+
+def test_kept_copy_of_a_duplicate_leaves_the_spare_sellable(engine, tmp_path):
+    load_snapshot(engine, write_csv(tmp_path / "s1.csv", [
+        row(7, folder="Keep", added="2026-12-04 09:00:00"), row(7, added="2023-08-25 04:00:00"), row(8, folder="Keep")]))
+    assert q(engine, "SELECT release_id, copies, copies_kept, copies_sellable, keep FROM v_release_dashboard ORDER BY 1") == [
+        (7, 2, 1, 1, 0), (8, 1, 1, 0, 1)]

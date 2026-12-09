@@ -15,8 +15,10 @@ CREATE VIEW v_release_dashboard AS
 SELECT c.release_id, c.artist, c.title, c.label, c.catalog_no, c.format, c.released_year,
        COUNT(*)                                               AS copies,
        MIN(c.date_added)                                      AS first_added,
-       MAX(COALESCE(c.keep_marked, 0))                        AS keep_in_discogs,
-       CASE WHEN MAX(COALESCE(c.keep_marked, 0)) = 1
+       SUM(COALESCE(c.keep_marked, 0))                        AS copies_kept,
+       COUNT(*) - SUM(COALESCE(c.keep_marked, 0))             AS copies_sellable,
+       -- keep = every copy is kept (a spare copy of a kept release can still be sold)
+       CASE WHEN SUM(COALESCE(c.keep_marked, 0)) = COUNT(*)
               OR COALESCE(k.keep, 0) = 1 THEN 1 ELSE 0 END    AS keep,
        k.reason                                               AS keep_reason,
        e.fetch_status, e.genres, e.styles, e.community_have, e.community_want,

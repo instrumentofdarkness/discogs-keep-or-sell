@@ -1,64 +1,68 @@
-# Tableau Public dashboard: build guide
+# Tableau Public dashboard: build and refresh guide
 
 Data source: `exports/dashboard_analysis.csv` (written by `notebooks/01_cleaning_eda.ipynb`).
-One row per release, 678 rows. Prices are the **lowest asking price** on Discogs (EUR), not sale prices.
+One row per release. Prices are the **lowest asking price** on Discogs (EUR), not sale prices.
 
-## Numbers to check your dashboard against (snapshot of 9 Dec 2026, 48 keepers)
+Tableau Public (web authoring) reads files, not MySQL, so the pipeline exports a CSV and the dashboard is refreshed by replacing that file. The published workbook and its data are public.
+
+## Numbers to check the dashboard against (snapshot of 13 Dec 2026, 697 releases)
 | Check | Value |
 |---|---|
-| Records for sale (`sell_candidate` = True) | 625 |
-| Asking-price floor of sellable copies (`sum of sellable_value`) | EUR 7,666 |
-| Records kept (`sum of keep`) | 47 releases (48 copies; one spare copy stays sellable) |
-| Asking-price floor of kept records | EUR 710 |
-| High value + high demand | 106 records, EUR 3,836 (half of the sellable value) |
+| Records for sale (`sell_candidate` = True) | 580 |
+| Asking-price floor of sellable copies (`sum of sellable_value`) | EUR 7,102 |
+| Records kept (`sum of keep`) | 112 releases (one release has a spare copy that stays sellable) |
+| Asking-price floor of kept records | EUR 1,565 |
+| High value + high demand (sell shortlist) | 96 records |
+| Other segments | 46 high value/low demand, 37 low value/high demand, 401 low value/low demand, 5 no price |
 
-If your numbers differ after a later snapshot, that is expected - these are only for the first build.
-
-## 0. Test the re-upload FIRST (10 minutes)
-The collection changes during the audit, so the dashboard must be refreshable. In Tableau Public (web editor):
-upload the CSV, save a tiny test viz, then try to replace/refresh the data with a changed copy of the same file.
-If the web editor cannot replace a file, use the fallback: put the CSV into a Google Sheet and connect to that instead.
+Later snapshots will differ. These numbers are only a check that a refresh worked.
 
 ## 1. Connect
 tableau.com/public -> Create -> Web Authoring -> upload `dashboard_analysis.csv`.
-Check the data types: `release_id` as a dimension (not a measure), `first_added` as date, `keep`, `sell_candidate` as Boolean/number.
+Check the data types: `release_id` as a dimension (not a measure), `released_year` as a discrete dimension, `first_added` as date, `keep` and `sell_candidate` as Boolean or number.
 
-## 2. Colours (use the same for every sheet; they match the notebook)
-| `sell_segment` | Colour | Meaning |
-|---|---|---|
-| High value, high demand | #257de0 (blue) | sell first |
-| High value, low demand | #f47230 (orange) | check price against sale history |
-| Low value, high demand | #8dbcf0 (light blue) | popular but cheap |
-| Low value, low demand | #cfcfcf (light grey) | not worth the effort one by one |
-| Keep (not for sale) | #2b2b2b (dark grey) | decided: keep |
-| No price | #ededed (very light grey) | nothing for sale on Discogs |
+## 2. Segments and colours
+| `sell_segment` | Meaning |
+|---|---|
+| High value, high demand | sell first |
+| High value, low demand | check the asking price against sale history |
+| Low value, high demand | popular but cheap |
+| Low value, low demand | not worth the effort one by one |
+| Keep (not for sale) | decided: keep |
+| No price | nothing for sale on Discogs |
 
-Always label the segments directly (name on the bar / in the tooltip) - never rely on colour alone.
+Tableau Public (web) offers colour palettes, not custom hex values: pick a palette with clearly different colours per segment and label every segment directly (name on the bar or in the tooltip) - never rely on colour alone.
 
 ## 3. Sheets
-1. **KPIs (four number tiles)**
+1. **KPI sheets (four number tiles)**, one sheet each, value on Text:
    - Records for sale: `COUNTD(IF [sell_candidate] THEN [release_id] END)` (calculated field)
    - Asking-price floor, sellable: `SUM([sellable_value])`
    - Records kept: `SUM([keep])`
    - Asking-price floor of kept records: `SUM(IF [keep] = 1 THEN [floor_value] END)`
-2. **Segments**: bar chart. Rows: `sell_segment` (sort manually in the order of the table above). Columns: `COUNTD(release_id)`.
-   Colour by `sell_segment`. Tooltip: also `SUM(sellable_value)`.
-3. **Supply vs demand**: scatter. Columns: `num_for_sale`, rows: `community_want` (aggregations off: Analysis -> Aggregate Measures off, or use as dimensions).
-   Edit both axes to a logarithmic scale. Detail: `release_id`, `artist`, `title`. Colour: `sell_segment`. Tooltip: artist - title, lowest price, want, for sale.
-4. **Sell shortlist**: table. Rows: `artist`, `title`, `label`, `released_year`. Columns (measure values): `lowest_price`, `num_for_sale`, `community_want`.
+2. **Segments**: bar chart. Rows: `sell_segment` (sorted manually in the order of the table above). Columns: `COUNTD(release_id)`.
+   Colour by `sell_segment`, count as label. Tooltip: also `SUM(sellable_value)`.
+3. **Supply vs demand**: scatter. Columns: `num_for_sale` (copies for sale now), rows: `community_want` (people who want it), aggregation off.
+   Edit both axes to a logarithmic scale. Detail: `release_id`, `artist`, `title`. Colour: `sell_segment`.
+   Keep the x-axis range on **Automatic** (or fixed 1 to 300): a leftover fixed range cuts off releases with many copies for sale (up to about 270).
+4. **Sell shortlist**: table. Rows: `Record` (artist - title), `label`, `released_year`, `release_id` (so records with the same artist, title, label and year stay separate rows). Columns: Measure Names, with Measure Values on Text: `lowest_price`, `community_want`, `num_for_sale`.
    Filters: `sell_candidate` = True, `sell_segment` = High value, high demand. Sort by `lowest_price` descending.
-5. *(optional)* **Price by style**: bar of median `lowest_price` by `primary_style`, only styles with at least 15 records (see the notebook).
 
 ## 4. Dashboard
-- Layout: title on top ("Keep or sell? My record collection"), KPI row, then Segments (left) + Supply vs demand (right), shortlist below.
-- Filter action: clicking a segment bar filters the scatter and the shortlist (Dashboard -> Actions -> Filter, source = Segments sheet, target = all others).
-- Quick filters (single row): `primary_style`, `decade`, `format_group`, `price_tier`.
-- Subtitle or footnote (visible!): "Value = lowest asking price on Discogs, December 2026. Not a sale price. Condition is not considered yet."
+- Layout: title on top ("Keep or sell? My record collection"), KPI row, Segments (left) next to Supply vs demand (right), shortlist below, footnote.
+- Filter action: Dashboard -> Actions -> Filter, source = Segments, target = Supply vs demand, **Run action on: Select** (without it, clicking a bar does nothing).
+- Footnote (visible): "Value = lowest asking price on Discogs, December 2026. Not a sale price; condition not yet considered."
 
 ## 5. Publish
-Save to Tableau Public. Note that **the workbook and its data become public** (anyone can download the data). That is fine for this project, but keep columns you would not publish out of the file.
-Put the link into the README.
+Click **Publish** after every finished step: if the web session disconnects, unpublished changes are lost.
+The workbook and its data become public (anyone can download the data), so keep columns you would not publish out of the file.
+The public link comes from the published viz page (**Share**), not from the editor URL. It is in the README.
 
-## 6. Refreshing during the audit
-Export from Discogs -> `load_snapshot` -> `enrich` -> `export` -> run the notebook -> refresh the data in Tableau (see step 0).
-Freeze the data around Thu 17 Dec so the dashboard does not change before the presentation.
+## 6. Refreshing after each audit round
+1. Discogs: move keepers into the `Keep` folder, export the collection, save the CSV in `data/raw/`.
+2. Terminal: `python -m src.load_snapshot data/raw/<file>.csv`, then `python -m src.enrich`, then `python -m src.export`.
+3. Notebook: run all cells of `notebooks/01_cleaning_eda.ipynb` (writes `exports/dashboard_analysis.csv`).
+4. Tableau Public: Data Source page -> Connections dropdown -> **Edit connection** -> upload `dashboard_analysis.csv` with the **same file name** -> in the "Same File Name" dialog choose **Replace and Update** -> **Update now**.
+5. Check the four KPI tiles against the notebook, check the scatter axis, then **Publish**.
+6. Commit the notebook (CSV exports and `.env` stay out of git).
+
+The data is frozen around Thu 17 Dec, so the dashboard does not change before the presentation.

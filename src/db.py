@@ -83,6 +83,21 @@ keep_flags = Table(                                         # the human factor: 
 )
 
 
+sales_history = Table(                                      # hand-saved Discogs "Sales History" pages, parsed
+    "sales_history", metadata,
+    Column("release_id", Integer, primary_key=True, autoincrement=False),
+    Column("sale_no", Integer, primary_key=True),           # position on the page (0 = newest sale)
+    Column("order_date", DateTime, nullable=False),
+    Column("media_condition", String(50)),
+    Column("sleeve_condition", String(50)),
+    Column("price", Float),                                 # "price in your currency" as shown by Discogs
+    Column("currency", String(10)),
+    Column("source_file", String(255)),
+    Column("source_sha256", String(64)),                    # same page twice -> skipped
+    Column("loaded_at", DateTime),
+)
+
+
 def _add_missing_columns(engine: Engine) -> None:
     """create_all() never alters existing tables, so add columns introduced later (keeps your data)."""
     existing = {c["name"] for c in inspect(engine).get_columns("snapshot_items")}

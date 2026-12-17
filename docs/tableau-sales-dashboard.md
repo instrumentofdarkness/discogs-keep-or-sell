@@ -7,12 +7,12 @@ This is a **second, separate workbook** (own public link), so the first dashboar
 
 **Important:** the record-level columns (`lowest_price`, `median_sold_recent`, `sales_per_year`, `sales_last_12m`, `num_for_sale`) repeat on every sale row. In Tableau set them to **Average** (never Sum), otherwise a record with 30 sales looks 30 times as expensive.
 
-## Numbers to check against (15 Dec 2026 data)
+## Numbers to check against (17 Dec 2026 data, 30-record sample)
 | Check | Value |
 |---|---|
-| Rows (sales) | 277 |
-| Records | 10 |
-| Records with 30 sales shown (page cap) | 9 (Ralph Farquar has 7, complete) |
+| Rows (sales) | 780 |
+| Records | 30 |
+| Records with 30 sales shown (page cap) | 25 (the others have 2 to 11 sales) |
 
 ## 1. Connect
 tableau.com/public -> Create -> Web Authoring -> upload `dashboard_sales.csv`.

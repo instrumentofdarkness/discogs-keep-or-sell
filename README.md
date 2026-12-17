@@ -4,8 +4,8 @@
 
 I have been collecting records since the mid-1990s. This project turns my Discogs collection into a decision tool: a data pipeline pulls market data for every release, an analysis explains what drives price, and an interactive dashboard shows a sell shortlist that leaves out the records I have marked as keepers. A second, smaller pilot compares the asking prices with what records really sold for, using the Discogs sales history.
 
-**[Dashboard 1: what to sell first (Tableau Public)](PASTE_PUBLIC_DASHBOARD_LINK_HERE)**
-**[Dashboard 2: what records really sell for (Tableau Public)](https://public.tableau.com/app/profile/jakub.jakub5789/viz/discogs-sales-history/Whatrecordsreallysellfor)**
+**[Collection value and sell list (Tableau Public)](https://public.tableau.com/app/profile/jakub.jakub5789/viz/discogs-keep-or-sell/Dashboard1)**
+**[What records really sell for (Tableau Public)](https://public.tableau.com/app/profile/jakub.jakub5789/viz/discogs-sales-history/Whatrecordsreallysellfor)**
 
 ![Dashboard](docs/dashboard.png)
 
@@ -24,14 +24,14 @@ I have been collecting records since the mid-1990s. This project turns my Discog
 > **Important:** value here is the *lowest asking price* on Discogs in any condition. It is not a sale price, so all numbers are a rough upper bound, not a valuation. The pilot below checks how far that holds.
 
 ### Pilot: what do records really sell for?
-*(Sales history of [10] audited records, [277] sales. The sample is small and not random: mostly records I might sell. Read it as a test of the method, not as a rule for the whole collection.)*
+*(Sales history of 30 audited records, 780 sales. The sample is small and not random: mostly records I might sell. Read it as a test of the method, not as a rule for the whole collection.)*
 
 ![Asking floor vs sale price](docs/sales_asking_vs_sold.png)
 
-- **Asking prices are not a safe guide to sale prices, in both directions.** Of the 9 records with a current asking price, 4 sold for less than the cheapest asking price and 5 for more, with gaps from about -90% to about +80%. One record asks EUR 70 but its latest sales have a median of about EUR 12.50.
-- **Records differ hugely in how often they sell:** from under one sale a year to about 50. Valuable does not mean quick to sell, and in this small sample demand did not predict selling speed (Spearman correlation about 0).
-- **Condition matters.** Relative to a record's own typical price, Mint copies sold about 15% above and Very Good copies about 20% below. This is why the audit records the condition of every copy.
-- **Price trend (exploratory).** Pooled over the sample, prices drifted up about 8% a year since 2022, with a wide uncertainty band. I treat this as a direction, not a forecast: there is no back-test, no seasonality, and the mix of records changes from quarter to quarter.
+- **The asking floor is a rough guide, and it errs in both directions.** Of the 30 records, 22 sold at or above the cheapest asking price and 8 below; the median gap is about +26%. For cheap records (floor under EUR 15) the typical sale was about 70-80% above the floor, for expensive in-demand records only about +8%. The biggest misses downwards are slow sellers whose latest sales are old, and two high asks: one record asks EUR 70 but its latest sales have a median of about EUR 12.50.
+- **Records differ hugely in how often they sell:** from under one sale a year to about 50 (median about 5). In this sample demand did not predict selling speed (Spearman -0.19, p = 0.33, n = 30): a wanted record can still sell rarely.
+- **Condition matters at the low end.** Relative to a record's own typical price, Near Mint, Mint and Very Good Plus all sell at about the typical price (1.07, 1.01, 1.00), Very Good about 28% below (0.72). Good Plus and Good have too few sales (8 and 1) to judge. This is why the audit records the condition of every copy.
+- **Price trend (exploratory).** Pooled over the sample, prices are about flat, with a slight tilt up (+2.6% a year since 2022, p about 0.04) and a wide uncertainty band. I treat this as a direction, not a forecast: there is no back-test, no seasonality, and the mix of records changes from quarter to quarter.
 
 ## How it works
 
@@ -46,7 +46,7 @@ Discogs collection export (CSV)      Discogs API (per release)
                               |
                 notebooks/01_cleaning_eda.ipynb  (analysis, segments)
                               |
-              exports/dashboard_analysis.csv -> Tableau Public dashboard 1
+              exports/dashboard_analysis.csv -> Tableau Public: collection value and sell list
 
 Discogs "Sales History" pages (saved by hand, a sample of records)
         |
@@ -56,7 +56,7 @@ Discogs "Sales History" pages (saved by hand, a sample of records)
         |
   notebooks/02_sales_history.ipynb  (sale vs asking, sales per year, condition, trend)
         |
-  exports/dashboard_sales.csv -> Tableau Public dashboard 2
+  exports/dashboard_sales.csv -> Tableau Public: what records really sell for
 ```
 
 **Design decisions**
@@ -93,7 +93,7 @@ jupyter notebook notebooks/02_sales_history.ipynb  # writes exports/dashboard_sa
 pytest                              # tests
 ```
 
-Upload `exports/dashboard_analysis.csv` (dashboard 1) and `exports/dashboard_sales.csv` (dashboard 2) to Tableau Public. The step-by-step builds are in [`docs/tableau-dashboard.md`](docs/tableau-dashboard.md) and [`docs/tableau-sales-dashboard.md`](docs/tableau-sales-dashboard.md).
+Upload `exports/dashboard_analysis.csv` (collection value and sell list) and `exports/dashboard_sales.csv` (what records really sell for) to Tableau Public. The step-by-step builds are in [`docs/tableau-dashboard.md`](docs/tableau-dashboard.md) and [`docs/tableau-sales-dashboard.md`](docs/tableau-sales-dashboard.md).
 
 ## Project structure
 ```
@@ -115,7 +115,7 @@ data/raw/       your Discogs exports (not committed)
 - Segments use fixed thresholds (asking price of EUR 15 or more = high value; top quarter of want per copy for sale = high demand). They are a first draft, not a model.
 - Only the first-listed style of a release is used for style comparisons.
 - Purchase prices are unknown and out of scope.
-- **Sales-history pilot:** a small, non-random sample ([10] records); the pages are saved by hand; Discogs shows only the last 30 sales per record; sales mix conditions and years; the trend and outlook are exploratory (no back-test).
+- **Sales-history pilot:** a small, non-random sample (30 records); the pages are saved by hand; Discogs shows only the last 30 sales per record; sales mix conditions and years; the trend and outlook are exploratory (no back-test).
 
 ## Next steps
 - Widen the sales-history sample as more records are audited, and use it to calibrate the asking prices of the whole collection.

@@ -31,7 +31,7 @@ I have been collecting records since the mid-1990s. This project turns my Discog
 ![Asking floor vs sale price](docs/sales_asking_vs_sold.png)
 
 - **The asking floor is a rough guide, and it errs in both directions.** Of the 30 records, 22 sold at or above the cheapest asking price and 8 below; the median gap is about +26%. For cheap records (floor under EUR 15) the typical sale was about 70-80% above the floor, for expensive in-demand records only about +8%. The biggest misses downwards are slow sellers whose latest sales are old, and two high asks: one record asks EUR 70 but its latest sales have a median of about EUR 12.50.
-- **Records differ hugely in how often they sell:** from under one sale a year to about 50 (median about 5). In this sample demand did not predict selling speed (Spearman -0.19, p = 0.33, n = 30): a wanted record can still sell rarely.
+- **Records differ hugely in how often they sell:** from under one sale a year to about 50 (median about 5). In this sample demand did not predict selling speed (Spearman -0.18, p = 0.35, n = 30): a wanted record can still sell rarely.
 - **Condition matters at the low end.** Relative to a record's own typical price, Near Mint, Mint and Very Good Plus all sell at about the typical price (1.07, 1.01, 1.00), Very Good about 28% below (0.72). Good Plus and Good have too few sales (8 and 1) to judge. This is why the audit records the condition of every copy.
 - **Price trend (exploratory).** Pooled over the sample, prices are about flat, with a slight tilt up (+2.6% a year since 2022, p about 0.04) and a wide uncertainty band. I treat this as a direction, not a forecast: there is no back-test, no seasonality, and the mix of records changes from quarter to quarter.
 

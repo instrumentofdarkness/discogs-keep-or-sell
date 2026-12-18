@@ -14,17 +14,19 @@ I have been collecting records since the mid-1990s. This project turns my Discog
 ---
 
 ## Key findings
-*(Snapshot of 13 December 2026: 697 releases, 698 copies. The numbers move as I keep auditing the physical collection.)*
+*(Final data freeze, 18 December 2026: 788 releases, 790 copies.)*
 
-- **Value is concentrated.** The cheapest current asking prices add up to about EUR 8,700 for the whole collection, but the typical record is cheap (median EUR 7). The top 10% of records make up about 40% of the value; the cheapest half only about 14%.
-- **Demand explains price best.** Price follows how many people want a record per copy for sale (Spearman correlation 0.82), much more than the number of owners (0.23) or the release year (0.14). Style, era and format matter too: Electro and Drum n Bass are priced higher than House, LPs higher than 12" singles, and 2010s releases higher than 1990s.
-- **A first sell logic with four segments** (price x demand): 96 records are high value and high demand (the sell shortlist); 46 are high value but low demand (the asking price may not be reachable); 37 are in demand but cheap; 401 are cheap and low demand.
-- **Keepers are taken out first.** 112 releases are marked keep (about EUR 1,565 of asking prices); the remaining 580 records for sale are worth about EUR 7,102 at today's lowest asking prices.
+- **Value is concentrated.** The cheapest current asking prices add up to about EUR 10,000 for the whole collection, but the typical record is cheap (median EUR 7). The top 10% of records make up about 39% of the value; the cheapest half only about 15%.
+- **Demand explains price best.** Price follows how many people want a record per copy for sale (Spearman correlation 0.79), much more than the number of owners (0.17) or the release year (0.19). High-demand records have a typical asking price of about EUR 22, against EUR 5.50 for the rest. Style, era and format matter too: Electro and Drum n Bass are priced higher than House, LPs higher than 12" singles, and 2010s releases higher than 1990s.
+- **A first sell logic with four segments** (price x demand): 79 records are high value and high demand (the sell shortlist, about EUR 2,840 at asking prices); 43 are high value but low demand (the asking price may not be reachable); 35 are in demand but cheap; 347 are cheap and low demand; 4 have no price.
+- **Keepers are taken out first.** 280 releases are marked keep (about EUR 3,976 of asking prices); the remaining 504 records for sale are worth about EUR 6,036 at today's lowest asking prices.
 
 > **Important:** value here is the *lowest asking price* on Discogs in any condition. It is not a sale price, so all numbers are a rough upper bound, not a valuation. The pilot below checks how far that holds.
 
 ### Pilot: what do records really sell for?
 *(Sales history of 30 audited records, 780 sales. The sample is small and not random: mostly records I might sell. Read it as a test of the method, not as a rule for the whole collection.)*
+
+![What records really sell for (dashboard)](docs/dashboard_sales.png)
 
 ![Asking floor vs sale price](docs/sales_asking_vs_sold.png)
 

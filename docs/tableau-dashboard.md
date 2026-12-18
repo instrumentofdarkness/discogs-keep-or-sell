@@ -5,15 +5,15 @@ One row per release. Prices are the **lowest asking price** on Discogs (EUR), no
 
 Tableau Public (web authoring) reads files, not MySQL, so the pipeline exports a CSV and the dashboard is refreshed by replacing that file. The published workbook and its data are public.
 
-## Numbers to check the dashboard against (snapshot of 13 Dec 2026, 697 releases)
+## Numbers to check the dashboard against (final data freeze, 18 Dec 2026, 788 releases)
 | Check | Value |
 |---|---|
-| Records for sale (`sell_candidate` = True) | 580 |
-| Asking-price floor of sellable copies (`sum of sellable_value`) | EUR 7,102 |
-| Records kept (`sum of keep`) | 112 releases (one release has a spare copy that stays sellable) |
-| Asking-price floor of kept records | EUR 1,565 |
-| High value + high demand (sell shortlist) | 96 records |
-| Other segments | 46 high value/low demand, 37 low value/high demand, 401 low value/low demand, 5 no price |
+| Records for sale (`sell_candidate` = True) | 504 |
+| Asking-price floor of sellable copies (`sum of sellable_value`) | EUR 6,036 |
+| Records kept (`sum of keep`) | 280 releases |
+| Asking-price floor of kept records | EUR 3,976 |
+| High value + high demand (sell shortlist) | 79 records (EUR 2,837) |
+| Other segments | 43 high value/low demand, 35 low value/high demand, 347 low value/low demand, 4 no price |
 
 Later snapshots will differ. These numbers are only a check that a refresh worked.
 
@@ -65,4 +65,4 @@ The public link comes from the published viz page (**Share**), not from the edit
 5. Check the four KPI tiles against the notebook, check the scatter axis, then **Publish**.
 6. Commit the notebook (CSV exports and `.env` stay out of git).
 
-The data is frozen around Thu 17 Dec, so the dashboard does not change before the presentation.
+The data was frozen on Fri 18 Dec 2026, so the dashboard does not change before the presentation.
